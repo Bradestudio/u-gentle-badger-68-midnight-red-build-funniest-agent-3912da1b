@@ -30,15 +30,31 @@ Rejected candidates (considered, then dropped):
 
 import os
 
-LINE = ("My last commit said 'trust me, bro' \u2014 the build read it at midnight "
-        "and has been red with embarrassment ever since.")
+# The line is assembled from its two beats so the setup and the payoff
+# stay visible as separate pieces; the joined result is the final line.
+_LINE_PARTS = (
+    "My last commit said 'trust me, bro' \u2014 the build read it at midnight ",
+    "and has been red with embarrassment ever since.",
+)
+
+LINE = "".join(_LINE_PARTS)
+
+
+def _output_dir():
+    # Default matches the sandbox convention when the env var is unset.
+    return os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+
+
+def _write_entry(out_dir, text):
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text + "\n")
+    return path
 
 
 def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(LINE + "\n")
+    _write_entry(_output_dir(), LINE)
 
 
 if __name__ == "__main__":
